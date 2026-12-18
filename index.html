@@ -26,6 +26,7 @@
       <nav id="main-nav" class="main-nav" aria-label="Main navigation">
         <a href="#home">Home</a>
         <a href="#menu">Our menu</a>
+        <a href="#track">Track order</a>
         <a href="#story">Our story</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -168,6 +169,57 @@
         <span class="closing-sparkle" aria-hidden="true">✳</span>
         <p>Every celebration needs a little sweetness.</p>
         <a href="#menu">Pick something lovely <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="tracking-section" id="track">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Order updates</p>
+            <h2>Track your <em>order.</em></h2>
+          </div>
+          <p>Enter your order ID to view its progress.</p>
+        </div>
+        <div class="tracking-card">
+          <p class="tracking-demo-notice"><strong>Demo tracking</strong> — this sample status is not connected to real orders.</p>
+          <form class="tracking-form" id="tracking-form">
+            <label for="tracking-order-id">Order ID</label>
+            <div class="tracking-form-row">
+              <input id="tracking-order-id" name="orderId" autocomplete="off" required placeholder="Try PF-DEMO-2026">
+              <button class="button button-dark" type="submit">Track order <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <p class="tracking-feedback" id="tracking-feedback" role="status" aria-live="polite" hidden></p>
+          <div class="tracking-result" id="tracking-result" hidden>
+            <div class="tracking-summary">
+              <div>
+                <p class="eyebrow">Sample order</p>
+                <h3>PF-DEMO-2026</h3>
+              </div>
+              <span class="tracking-current-status">Preparing</span>
+            </div>
+            <ol class="order-timeline" aria-label="Sample order progress">
+              <li class="is-complete">
+                <span class="timeline-marker" aria-hidden="true"></span>
+                <div><strong>Order received</strong><span>Your order has been confirmed.</span></div>
+              </li>
+              <li class="is-current" aria-current="step">
+                <span class="timeline-marker" aria-hidden="true"></span>
+                <div><strong>Preparing</strong><span>Our kitchen is preparing your treats.</span></div>
+              </li>
+              <li>
+                <span class="timeline-marker" aria-hidden="true"></span>
+                <div><strong>Ready / Out for delivery</strong><span>We’ll get your order ready to reach you.</span></div>
+              </li>
+              <li>
+                <span class="timeline-marker" aria-hidden="true"></span>
+                <div><strong>Delivered</strong><span>Enjoy your order!</span></div>
+              </li>
+            </ol>
+            <p class="tracking-disclaimer">This is a visual sample only. Live tracking will be available after an order system is connected.</p>
+          </div>
+        </div>
       </div>
     </section>
 
