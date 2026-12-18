@@ -72,7 +72,6 @@ const showToast = (message) => {
 
 const resetOrderReference = () => {
   orderReference = "";
-  confirmUpiPaymentButton.hidden = true;
 };
 
 const getOrderReference = () => {
@@ -173,13 +172,13 @@ fulfilment.addEventListener("change", () => {
 const updatePaymentMethod = () => {
   const isCod = paymentMethod.value === "Cash on Delivery";
   payUpiButton.hidden = isCod;
-  confirmUpiPaymentButton.hidden = true;
+  confirmUpiPaymentButton.hidden = isCod;
   upiDetails.hidden = isCod;
   copyUpiButton.hidden = isCod;
   upiQr.hidden = isCod;
   paymentNote.textContent = isCod
     ? "Cash on Delivery is available only after the order is confirmed on WhatsApp."
-    : "UPI payment opens your payment app. This website cannot verify payment status; please share your payment confirmation with us on WhatsApp.";
+    : "After paying, tap “I have paid — send order” to send your order on WhatsApp. Payment is not automatically verified.";
   updateUpiQr();
 };
 
@@ -259,9 +258,6 @@ document.getElementById("pay-upi").addEventListener("click", () => {
   document.body.appendChild(paymentLink);
   paymentLink.click();
   paymentLink.remove();
-  window.setTimeout(() => {
-    confirmUpiPaymentButton.hidden = false;
-  }, 300);
 
   window.setTimeout(() => {
     showToast(`If no UPI app opened, pay ₹${getSubtotal()} to 9741114292@ybl`);
