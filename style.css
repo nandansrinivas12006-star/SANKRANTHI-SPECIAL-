@@ -168,6 +168,8 @@ h1, h2, h3, p { margin-top: 0; }
 .checkout-button[hidden] { display: none; }
 .button-upi { border: 1px solid var(--green); background: white; color: var(--green); }
 .button-upi:hover { background: #f1f4ed; }
+.button-confirm { background: #b87932; color: white; }
+.button-confirm:hover { background: #9e6829; }
 .payment-note { margin: 12px 0 8px; }
 .upi-details { margin: 0; color: #59695f; font-size: 10px; }
 .upi-details strong { color: var(--green); }

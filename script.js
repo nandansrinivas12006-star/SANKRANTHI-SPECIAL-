@@ -29,6 +29,7 @@ const paymentMethod = document.getElementById("payment-method");
 const payUpiButton = document.getElementById("pay-upi");
 const upiDetails = document.getElementById("upi-details");
 const copyUpiButton = document.getElementById("copy-upi");
+const confirmUpiPaymentButton = document.getElementById("confirm-upi-payment");
 const upiQr = document.getElementById("upi-qr");
 const upiQrImage = document.getElementById("upi-qr-image");
 const upiQrAmount = document.getElementById("upi-qr-amount");
@@ -71,6 +72,7 @@ const showToast = (message) => {
 
 const resetOrderReference = () => {
   orderReference = "";
+  confirmUpiPaymentButton.hidden = true;
 };
 
 const getOrderReference = () => {
@@ -171,6 +173,7 @@ fulfilment.addEventListener("change", () => {
 const updatePaymentMethod = () => {
   const isCod = paymentMethod.value === "Cash on Delivery";
   payUpiButton.hidden = isCod;
+  confirmUpiPaymentButton.hidden = true;
   upiDetails.hidden = isCod;
   copyUpiButton.hidden = isCod;
   upiQr.hidden = isCod;
@@ -212,19 +215,29 @@ const getOrderDetails = () => {
   return { reference: orderReference, lines };
 };
 
-checkoutForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!cart.length || !checkoutForm.reportValidity()) return;
+const sendOrderToWhatsApp = (paymentStatus) => {
+  if (!cart.length || !checkoutForm.reportValidity()) return false;
 
   const order = getOrderDetails();
-  const whatsappUrl = `https://wa.me/919741114292?text=${encodeURIComponent(order.lines.join("\n"))}`;
+  const lines = [...order.lines];
+  if (paymentStatus) {
+    lines.splice(lines.length, 0, "", `Payment status: ${paymentStatus}`, `Paid amount: ${formatPrice(getSubtotal())}`);
+  }
+
+  const whatsappUrl = `https://wa.me/919741114292?text=${encodeURIComponent(lines.join("\n"))}`;
   const whatsappWindow = window.open(whatsappUrl, "_blank");
   if (!whatsappWindow) {
     showToast("Allow pop-ups to send your order on WhatsApp.");
-    return;
+    return false;
   }
   whatsappWindow.opener = null;
   showToast(`Order ${order.reference} is ready to send on WhatsApp`);
+  return true;
+};
+
+checkoutForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendOrderToWhatsApp();
 });
 
 document.getElementById("pay-upi").addEventListener("click", () => {
@@ -246,10 +259,17 @@ document.getElementById("pay-upi").addEventListener("click", () => {
   document.body.appendChild(paymentLink);
   paymentLink.click();
   paymentLink.remove();
+  window.setTimeout(() => {
+    confirmUpiPaymentButton.hidden = false;
+  }, 300);
 
   window.setTimeout(() => {
     showToast(`If no UPI app opened, pay ₹${getSubtotal()} to 9741114292@ybl`);
   }, 1800);
+});
+
+confirmUpiPaymentButton.addEventListener("click", () => {
+  sendOrderToWhatsApp("UPI payment completed — please verify");
 });
 
 copyUpiButton.addEventListener("click", async () => {
