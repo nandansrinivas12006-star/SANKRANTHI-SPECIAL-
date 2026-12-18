@@ -36,10 +36,6 @@ const upiQrImage = document.getElementById("upi-qr-image");
 const upiQrAmount = document.getElementById("upi-qr-amount");
 const paymentNote = document.querySelector(".payment-note");
 const toast = document.getElementById("toast");
-const trackingForm = document.getElementById("tracking-form");
-const trackingOrderId = document.getElementById("tracking-order-id");
-const trackingFeedback = document.getElementById("tracking-feedback");
-const trackingResult = document.getElementById("tracking-result");
 let orderReference = "";
 let toastTimeout;
 
@@ -297,23 +293,6 @@ copyUpiButton.addEventListener("click", async () => {
   }
 
   showToast("UPI payment details copied");
-});
-
-trackingForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const enteredOrderId = trackingOrderId.value.trim().toUpperCase();
-  const isDemoOrder = enteredOrderId === "PF-DEMO-2026";
-
-  trackingResult.hidden = !isDemoOrder;
-  trackingFeedback.hidden = isDemoOrder;
-  trackingFeedback.textContent = isDemoOrder
-    ? ""
-    : "This demo only recognizes PF-DEMO-2026. Live order lookup is not connected.";
-});
-
-trackingOrderId.addEventListener("input", () => {
-  trackingResult.hidden = true;
-  trackingFeedback.hidden = true;
 });
 
 const navToggle = document.querySelector(".nav-toggle");
