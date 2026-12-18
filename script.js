@@ -48,10 +48,14 @@ const getSubtotal = () => cart.reduce((total, item) => {
 }, 0);
 
 const getUpiPaymentUrl = (reference) => {
-  const pa = "9741114292@ybl";
-  const pn = "nandan ks";
-  const tn = `Pavitra order ${reference}`;
-  return `upi://pay?pa=${pa}&pn=${pn}&am=${getSubtotal().toFixed(2)}&cu=INR&tn=${tn}`;
+  const parameters = new URLSearchParams({
+    pa: "9741114292@ybl",
+    pn: "nandan ks",
+    am: getSubtotal().toFixed(2),
+    cu: "INR",
+    tn: `Pavitra order ${reference}`
+  });
+  return `upi://pay?${parameters.toString()}`;
 };
 
 const updateUpiQr = () => {
@@ -181,7 +185,7 @@ const updatePaymentMethod = () => {
   upiQr.hidden = isCod;
   paymentNote.textContent = isCod
     ? "Cash on Delivery is available only after the order is confirmed on WhatsApp."
-    : "After paying, tap “I have paid — send order” to send your order on WhatsApp. Payment is not automatically verified.";
+    : "After paying, tap “I have paid — send order” to message us. UPI is not automatically verified; Stripe checkout needs a secure payment backend.";
   updateUpiQr();
 };
 
