@@ -30,6 +30,7 @@ const payUpiButton = document.getElementById("pay-upi");
 const upiDetails = document.getElementById("upi-details");
 const copyUpiButton = document.getElementById("copy-upi");
 const confirmUpiPaymentButton = document.getElementById("confirm-upi-payment");
+const orderStatus = document.getElementById("order-status");
 const upiQr = document.getElementById("upi-qr");
 const upiQrImage = document.getElementById("upi-qr-image");
 const upiQrAmount = document.getElementById("upi-qr-amount");
@@ -72,6 +73,8 @@ const showToast = (message) => {
 
 const resetOrderReference = () => {
   orderReference = "";
+  orderStatus.hidden = true;
+  orderStatus.textContent = "";
 };
 
 const getOrderReference = () => {
@@ -230,6 +233,8 @@ const sendOrderToWhatsApp = (paymentStatus) => {
     return false;
   }
   whatsappWindow.opener = null;
+  orderStatus.textContent = `Your order message is ready in WhatsApp. Send it to place your order. We'll confirm shortly. For updates, reply in WhatsApp with order ID ${order.reference}.`;
+  orderStatus.hidden = false;
   showToast(`Order ${order.reference} is ready to send on WhatsApp`);
   return true;
 };

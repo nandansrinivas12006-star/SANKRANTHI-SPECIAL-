@@ -166,6 +166,8 @@ h1, h2, h3, p { margin-top: 0; }
 .checkout-actions { display: grid; gap: 8px; margin-top: 8px; }
 .checkout-button { width: 100%; min-height: 43px; justify-content: space-between; text-align: left; }
 .checkout-button[hidden] { display: none; }
+.order-status { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--green); background: #f0f4ed; color: var(--green-dark); font-size: 11px; line-height: 1.6; }
+.order-status[hidden] { display: none; }
 .button-upi { border: 1px solid var(--green); background: white; color: var(--green); }
 .button-upi:hover { background: #f1f4ed; }
 .button-confirm { background: #b87932; color: white; }
