@@ -25,6 +25,14 @@ const checkoutForm = document.getElementById("checkout-form");
 const fulfilment = document.getElementById("fulfilment");
 const addressField = document.getElementById("address-field");
 const addressInput = document.getElementById("customer-address");
+const paymentMethod = document.getElementById("payment-method");
+const payUpiButton = document.getElementById("pay-upi");
+const upiDetails = document.getElementById("upi-details");
+const copyUpiButton = document.getElementById("copy-upi");
+const upiQr = document.getElementById("upi-qr");
+const upiQrImage = document.getElementById("upi-qr-image");
+const upiQrAmount = document.getElementById("upi-qr-amount");
+const paymentNote = document.querySelector(".payment-note");
 const toast = document.getElementById("toast");
 let orderReference = "";
 let toastTimeout;
@@ -36,6 +44,23 @@ const getItemCount = () => cart.reduce((total, item) => total + item.quantity, 0
 const getSubtotal = () => cart.reduce((total, item) => {
   return total + products[item.productId].prices[item.size] * item.quantity;
 }, 0);
+
+const getUpiPaymentUrl = (reference) => {
+  const pa = "9741114292@ybl";
+  const pn = "nandan ks";
+  const tn = `Pavitra order ${reference}`;
+  return `upi://pay?pa=${pa}&pn=${pn}&am=${getSubtotal().toFixed(2)}&cu=INR&tn=${tn}`;
+};
+
+const updateUpiQr = () => {
+  const isCod = paymentMethod.value === "Cash on Delivery";
+  upiQr.hidden = isCod || !cart.length;
+  if (isCod || !cart.length) return;
+
+  const paymentUrl = getUpiPaymentUrl(getOrderReference());
+  upiQrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(paymentUrl)}`;
+  upiQrAmount.textContent = formatPrice(getSubtotal());
+};
 
 const showToast = (message) => {
   toast.textContent = message;
@@ -87,6 +112,7 @@ const renderCart = () => {
     `;
   }).join("");
   cartSubtotal.textContent = formatPrice(getSubtotal());
+  updateUpiQr();
 };
 
 const addToCart = (productId, size) => {
@@ -142,6 +168,20 @@ fulfilment.addEventListener("change", () => {
   addressInput.required = needsAddress;
 });
 
+const updatePaymentMethod = () => {
+  const isCod = paymentMethod.value === "Cash on Delivery";
+  payUpiButton.hidden = isCod;
+  upiDetails.hidden = isCod;
+  copyUpiButton.hidden = isCod;
+  upiQr.hidden = isCod;
+  paymentNote.textContent = isCod
+    ? "Cash on Delivery is available only after the order is confirmed on WhatsApp."
+    : "UPI payment opens your payment app. This website cannot verify payment status; please share your payment confirmation with us on WhatsApp.";
+  updateUpiQr();
+};
+
+paymentMethod.addEventListener("change", updatePaymentMethod);
+
 checkoutForm.addEventListener("input", resetOrderReference);
 checkoutForm.addEventListener("change", resetOrderReference);
 
@@ -152,6 +192,7 @@ const getOrderDetails = () => {
     return `${product.name} (${item.size}) × ${item.quantity} — ${formatPrice(product.prices[item.size] * item.quantity)}`;
   });
   const fulfilmentType = formData.get("fulfilment");
+  const paymentMethodType = formData.get("paymentMethod");
   const lines = [
     `Hello Pavitra Foods! I'd like to place order ${getOrderReference()}.`,
     "",
@@ -162,7 +203,8 @@ const getOrderDetails = () => {
     "",
     `Name: ${formData.get("name")}`,
     `Phone: ${formData.get("phone")}`,
-    `Fulfilment: ${fulfilmentType}`
+    `Fulfilment: ${fulfilmentType}`,
+    `Payment method: ${paymentMethodType}`
   ];
   if (fulfilmentType === "Delivery") {
     lines.push(`Address: ${formData.get("address")}`);
@@ -187,15 +229,49 @@ checkoutForm.addEventListener("submit", (event) => {
 
 document.getElementById("pay-upi").addEventListener("click", () => {
   if (!cart.length || !checkoutForm.reportValidity()) return;
+  if (paymentMethod.value === "Cash on Delivery") {
+    showToast("Cash on Delivery does not require UPI payment.");
+    return;
+  }
 
   const order = getOrderDetails();
-  const paymentUrl = new URL("upi://pay");
-  paymentUrl.searchParams.set("pa", "974114292@ybl");
-  paymentUrl.searchParams.set("pn", "nandan ks");
-  paymentUrl.searchParams.set("am", getSubtotal().toFixed(2));
-  paymentUrl.searchParams.set("cu", "INR");
-  paymentUrl.searchParams.set("tn", `Pavitra order ${order.reference}`);
-  window.location.href = paymentUrl.toString();
+  const paymentUrl = getUpiPaymentUrl(order.reference);
+  const androidIntentUrl = paymentUrl.startsWith("upi://")
+    ? `intent://${paymentUrl.slice("upi://".length)}#Intent;scheme=upi;end`
+    : paymentUrl;
+
+  const paymentLink = document.createElement("a");
+  paymentLink.href = /Android/i.test(navigator.userAgent) ? androidIntentUrl : paymentUrl;
+  paymentLink.style.display = "none";
+  document.body.appendChild(paymentLink);
+  paymentLink.click();
+  paymentLink.remove();
+
+  window.setTimeout(() => {
+    showToast(`If no UPI app opened, pay ₹${getSubtotal()} to 9741114292@ybl`);
+  }, 1800);
+});
+
+copyUpiButton.addEventListener("click", async () => {
+  if (!cart.length) return;
+  const order = getOrderDetails();
+  const copyText = `Pavitra Foods UPI payment\nAmount: ₹${getSubtotal()}\nUPI ID: 9741114292@ybl\nPayee: nandan ks\nOrder: ${order.reference}`;
+
+  try {
+    await navigator.clipboard.writeText(copyText);
+  } catch {
+    const copyField = document.createElement("textarea");
+    copyField.value = copyText;
+    copyField.setAttribute("readonly", "");
+    copyField.style.position = "fixed";
+    copyField.style.opacity = "0";
+    document.body.appendChild(copyField);
+    copyField.select();
+    document.execCommand("copy");
+    copyField.remove();
+  }
+
+  showToast("UPI payment details copied");
 });
 
 const navToggle = document.querySelector(".nav-toggle");
@@ -216,4 +292,5 @@ mainNav.querySelectorAll("a").forEach((link) => {
 });
 
 document.getElementById("year").textContent = String(new Date().getFullYear());
+updatePaymentMethod();
 renderCart();

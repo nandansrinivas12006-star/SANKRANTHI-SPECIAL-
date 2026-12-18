@@ -229,13 +229,23 @@
             <label for="customer-address">Delivery address</label>
             <textarea id="customer-address" name="address" autocomplete="street-address" rows="2" placeholder="Your delivery address"></textarea>
           </div>
+          <label for="payment-method">Payment method</label>
+          <select id="payment-method" name="paymentMethod">
+            <option value="UPI">Pay with UPI</option>
+            <option value="Cash on Delivery">Cash on Delivery</option>
+          </select>
           <div class="checkout-actions">
             <button class="button button-dark checkout-button" type="submit">Send order on WhatsApp <span aria-hidden="true">↗</span></button>
-            <button class="button button-upi checkout-button" id="pay-upi" type="button">Pay item subtotal with UPI <span aria-hidden="true">↗</span></button>
+            <button class="button button-upi checkout-button" id="pay-upi" type="button">Open UPI app and pay <span aria-hidden="true">↗</span></button>
           </div>
         </form>
         <p class="payment-note">UPI payment opens your payment app. This website cannot verify payment status; please share your payment confirmation with us on WhatsApp.</p>
-        <p class="upi-details">Paying to <strong>nandan ks</strong> · <span>974114292@ybl</span></p>
+        <p class="upi-details" id="upi-details">Paying to <strong>nandan ks</strong> · <span>9741114292@ybl</span></p>
+        <button class="copy-upi-button" id="copy-upi" type="button">Copy UPI payment details <span aria-hidden="true">⧉</span></button>
+        <div class="upi-qr" id="upi-qr" hidden>
+          <img id="upi-qr-image" alt="Scan to pay the item subtotal with UPI">
+          <p>Scan this QR with any UPI app to pay <strong id="upi-qr-amount">₹0</strong></p>
+        </div>
       </div>
     </div>
   </dialog>
